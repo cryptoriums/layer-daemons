@@ -150,3 +150,17 @@ func shouldFallbackGRPCError(ctx context.Context, err error) bool {
 		strings.Contains(errStr, "service unavailable") ||
 		strings.Contains(errStr, "gateway timeout")
 }
+
+// setCurrent makes endpoint the active one. The primary (endpoints[0]) is unchanged.
+// Unknown endpoints are ignored.
+func (m *grpcEndpointManager) setCurrent(endpoint string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for i, e := range m.endpoints {
+		if e == endpoint {
+			m.current = i
+			return
+		}
+	}
+}

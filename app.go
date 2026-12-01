@@ -51,6 +51,8 @@ func NewApp(
 	chainId string,
 	grpcEndpoints []string,
 	rpcEndpoints []string,
+	grpcStart string,
+	rpcStart string,
 	homePath string,
 	prometheusPort int,
 ) *App {
@@ -140,7 +142,7 @@ func NewApp(
 	// Dispute failsafe (opt-in via DISPUTE_MONITOR_ENABLED): before starting any other
 	// component, refuse to run while there is an open, non-ignored dispute on the network.
 	// Only create and run the monitor when it is enabled.
-	if disputeCfg := dispute.LoadConfigFromEnv(rpcEndpoints); disputeCfg.Enabled {
+	if disputeCfg := dispute.LoadConfigFromEnv([]string{rpcStart}); disputeCfg.Enabled {
 		disputeMonitor := dispute.New(logger, disputeCfg)
 		disputeMonitor.CheckBeforeStart(ctx) // panics if an open, non-ignored dispute exists
 		appInstance.wg.Add(1)
@@ -159,7 +161,7 @@ func NewApp(
 		// Use cancellable context instead of context.Background
 		ctx,
 		daemonFlags,
-		grpcEndpoints[0],
+		grpcStart,
 		logger,
 		&daemontypes.GrpcClientImpl{},
 		marketParamsConfig,
@@ -173,6 +175,7 @@ func NewApp(
 
 	reporterClient := reporterclient.NewClient(logger, cast.ToString(appOpts.Get("minimum-gas-prices")))
 	reporterClient.SetNonBridgeGasAdjustment(viper.GetFloat64("gas-adjustment"))
+	reporterClient.SetStartEndpoints(grpcStart, rpcStart)
 	appInstance.ReporterClient = reporterClient
 	appInstance.wg.Add(1)
 	go func() {

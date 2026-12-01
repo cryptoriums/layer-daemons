@@ -116,3 +116,19 @@ func TestShouldFallbackRPCErrorHonorsCanceledContext(t *testing.T) {
 
 	require.False(t, shouldFallbackRPCError(ctx, fmt.Errorf("connection refused")))
 }
+
+func TestRPCEndpointManagerSetCurrentKeepsPrimary(t *testing.T) {
+	manager := &rpcEndpointManager{endpoints: []string{"rpc1", "rpc2", "rpc3"}, logger: log.NewNopLogger()}
+
+	manager.setCurrent("rpc3")
+	require.Equal(t, "rpc3", manager.currentEndpoint())
+	require.Equal(t, "rpc1", manager.primaryEndpoint())
+	require.False(t, manager.usingPrimary())
+
+	manager.setCurrent("unknown")
+	require.Equal(t, "rpc3", manager.currentEndpoint())
+
+	manager.switchToPrimary()
+	require.True(t, manager.usingPrimary())
+	require.Equal(t, "rpc1", manager.currentEndpoint())
+}

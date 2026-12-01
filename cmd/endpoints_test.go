@@ -41,12 +41,3 @@ func TestGRPCEndpointsFromEnvOrFlagFallsBackToFlag(t *testing.T) {
 	require.Equal(t, "--grpc", cfg.Source)
 	require.Equal(t, []string{"flag-node"}, cfg.Endpoints)
 }
-
-func TestMoveEndpointToFront(t *testing.T) {
-	endpoints := []string{"node1", "node2", "node3"}
-
-	reordered := moveEndpointToFront(endpoints, "node2")
-
-	require.Equal(t, []string{"node2", "node1", "node3"}, reordered)
-	require.Equal(t, []string{"node1", "node2", "node3"}, endpoints)
-}

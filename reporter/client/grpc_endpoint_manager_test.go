@@ -71,3 +71,19 @@ func TestShouldFallbackGRPCErrorHonorsCanceledContext(t *testing.T) {
 
 	require.False(t, shouldFallbackGRPCError(ctx, status.Error(codes.Unavailable, "connection refused")))
 }
+
+func TestGRPCEndpointManagerSetCurrentKeepsPrimary(t *testing.T) {
+	manager := &grpcEndpointManager{endpoints: []string{"grpc1", "grpc2", "grpc3"}, logger: log.NewNopLogger()}
+
+	manager.setCurrent("grpc3")
+	require.Equal(t, "grpc3", manager.currentEndpoint())
+	require.Equal(t, "grpc1", manager.primaryEndpoint())
+	require.False(t, manager.usingPrimary())
+
+	manager.setCurrent("unknown")
+	require.Equal(t, "grpc3", manager.currentEndpoint())
+
+	manager.switchToPrimary()
+	require.True(t, manager.usingPrimary())
+	require.Equal(t, "grpc1", manager.currentEndpoint())
+}

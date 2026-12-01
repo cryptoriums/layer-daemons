@@ -60,16 +60,3 @@ func grpcEndpointsFromEnvOrFlag(flagValue string) (endpointListConfig, error) {
 func rpcEndpointsFromEnvOrFlag(flagValue string) (endpointListConfig, error) {
 	return endpointsFromEnvOrFlag(envRPCNodes, "node", flagValue)
 }
-
-func moveEndpointToFront(endpoints []string, selected string) []string {
-	reordered := append([]string(nil), endpoints...)
-	for i, endpoint := range reordered {
-		if endpoint != selected {
-			continue
-		}
-		copy(reordered[1:i+1], reordered[0:i])
-		reordered[0] = selected
-		return reordered
-	}
-	return reordered
-}
