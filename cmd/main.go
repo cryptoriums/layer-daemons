@@ -123,8 +123,10 @@ var rootCmd = &cobra.Command{
 			ctx,
 			logger,
 			chainId,
-			moveEndpointToFront(grpcCfg.Endpoints, grpcAddr),
-			moveEndpointToFront(rpcCfg.Endpoints, selectedRPCNode),
+			grpcCfg.Endpoints,
+			rpcCfg.Endpoints,
+			grpcAddr,
+			selectedRPCNode,
 			homePath,
 			prometheusPort,
 		)

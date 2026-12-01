@@ -151,6 +151,8 @@ type TxChannelInfo struct {
 }
 
 type Client struct {
+	startGRPCEndpoint string
+	startRPCEndpoint  string
 	// reporter account name
 	AccountName string
 	// Query clients
@@ -232,6 +234,13 @@ func (c *Client) SetNonBridgeGasAdjustment(v float64) {
 	c.gasEstimator.configByKey[defaultNonBridgeBucketConfigKey].levels[0] = v
 }
 
+// SetStartEndpoints makes the endpoints that answered at startup the initial current
+// endpoints. The primary (first configured endpoint) is unchanged. Call before Start.
+func (c *Client) SetStartEndpoints(grpcEndpoint, rpcEndpoint string) {
+	c.startGRPCEndpoint = grpcEndpoint
+	c.startRPCEndpoint = rpcEndpoint
+}
+
 func (c *Client) Start(
 	ctx context.Context,
 	flags daemonflags.DaemonFlags,
@@ -262,6 +271,9 @@ func (c *Client) Start(
 		return fmt.Errorf("failed to initialize gRPC endpoint manager: %w", err)
 	}
 	c.grpcManager = grpcManager
+	if c.startGRPCEndpoint != "" {
+		grpcManager.setCurrent(c.startGRPCEndpoint)
+	}
 	c.grpcClient = grpcClient
 
 	if err := c.connectInitialGRPCEndpoint(ctx); err != nil {
@@ -390,6 +402,9 @@ func (c *Client) Start(
 	rpcManager, err := newRPCEndpointManager(rpcEndpoints, c.logger)
 	if err != nil {
 		return fmt.Errorf("failed to initialize RPC endpoint manager: %w", err)
+	}
+	if c.startRPCEndpoint != "" {
+		rpcManager.setCurrent(c.startRPCEndpoint)
 	}
 	rpcClientVal, rpcEndpoint, err := rpcManager.currentClient()
 	if err != nil {
